@@ -1,0 +1,18 @@
+# Python / virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+.idea/
+
+# Environment secrets
+.env
+.env.*
+
+# Personal biometric images and attendance records
+Training images/*
+!Training images/.gitkeep
+*.db
+attendance.csv
+emp.csv
+cred.csv
+

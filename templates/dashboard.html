@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FRAMS Live Attendance Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        header {
+            background: #0c5460;
+            color: #fff;
+            padding: 18px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        header h1 { font-size: 1.4rem; font-weight: 600; }
+        header .sub { font-size: 0.88rem; opacity: 0.88; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.45);
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .btn:hover { background: rgba(255,255,255,0.26); }
+        .btn-primary { background: #147a8b; border-color: #147a8b; color: #fff; }
+        .container { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .card .label { font-size: 0.85rem; color: #6b7280; margin-bottom: 6px; }
+        .card .value { font-size: 2rem; font-weight: 700; color: #0c5460; }
+        .card .note { font-size: 0.8rem; color: #6b7280; margin-top: 4px; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .panel {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .panel h2 { font-size: 1.05rem; margin-bottom: 14px; color: #111827; }
+        .bar-row {
+            display: grid;
+            grid-template-columns: 140px 1fr 42px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .bar-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+        .bar-track {
+            background: #e5e7eb;
+            border-radius: 999px;
+            height: 14px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            background: linear-gradient(90deg, #0c5460, #2395a8);
+            height: 100%;
+            border-radius: 999px;
+        }
+        .bar-count { text-align: right; color: #374151; font-weight: 600; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        th { background: #f9fafb; font-weight: 600; color: #374151; }
+        .pill {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #075985;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin: 2px 4px 2px 0;
+        }
+        .empty { color: #6b7280; font-style: italic; font-size: 0.9rem; }
+        .powerbi-box iframe {
+            width: 100%;
+            height: 620px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+        footer {
+            background: #111827;
+            color: #f9fafb;
+            text-align: center;
+            padding: 12px 16px;
+            margin-top: 28px;
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>FRAMS Live Attendance Dashboard</h1>
+            <div class="sub">Real-time data from <code>information.db</code> &amp; <code>Training images/</code> &middot; Today: {{ today }}</div>
+        </div>
+        <div class="actions">
+            <a class="btn" href="/">Home</a>
+            <a class="btn" href="/whole">Full Database</a>
+            <a class="btn" href="/download-csv">Download CSV</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="cards">
+            <div class="card">
+                <div class="label">Present Today</div>
+                <div class="value">{{ present_today_count }}</div>
+                <div class="note">
+                    {% if present_today_names %}
+                        {% for name in present_today_names %}
+                            <span class="pill">{{ name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        No attendance punched yet today
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card">
+                <div class="label">Registered Students</div>
+                <div class="value">{{ registered_count }}</div>
+                <div class="note">Images in <code>Training images/</code></div>
+            </div>
+            <div class="card">
+                <div class="label">Unique Attendees</div>
+                <div class="value">{{ unique_attendees }}</div>
+                <div class="note">Distinct people in database</div>
+            </div>
+            <div class="card">
+                <div class="label">Total Attendance Days</div>
+                <div class="value">{{ total_records }}</div>
+                <div class="note">Deduplicated per person &amp; date</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <h2>Attendance by Person (Days Present)</h2>
+                {% if person_stats %}
+                    {% for name, count in person_stats %}
+                    <div class="bar-row">
+                        <div class="bar-label" title="{{ name }}">{{ name }}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ (count / max_person * 100) | round(1) }}%;"></div>
+                        </div>
+                        <div class="bar-count">{{ count }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty">No attendance records available.</p>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h2>Daily Attendance Trend (Last 14 Active Dates)</h2>
+                {% if date_stats %}
+                    {% for d, count in date_stats %}
+                    <div class="bar-row">
+                        <div class="bar-label">{{ d }}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ (count / max_date * 100) | round(1) }}%;"></div>
+                        </div>
+                        <div class="bar-count">{{ count }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty">No ISO-dated attendance records available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Recent Attendance Records</h2>
+            {% if recent_rows %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in recent_rows %}
+                    <tr>
+                        <td>{{ row["NAME"] }}</td>
+                        <td>{{ row["Time"] }}</td>
+                        <td>{{ row["Date"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="empty">No attendance records yet.</p>
+            {% endif %}
+        </div>
+
+        {% if powerbi_url %}
+        <div class="panel powerbi-box">
+            <h2>Embedded Power BI Report</h2>
+            <iframe title="FRAMS Power BI Report" src="{{ powerbi_url }}" allowFullScreen="true"></iframe>
+        </div>
+        {% else %}
+        <div class="panel">
+            <h2>Power BI Integration</h2>
+            <p class="note">
+                This dashboard displays your live local attendance data directly from <code>information.db</code>.
+                To also embed your own published Power BI report here, download <a href="/download-csv">attendance.csv</a> into Power BI Desktop, publish it, and set the <code>FRAMS_POWERBI_URL</code> environment variable before starting Flask.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer>
+        Made by Harsh Suryawanshi | Copyright &copy; 2026 Harsh Suryawanshi. All rights reserved!
+    </footer>
+</body>
+</html>
