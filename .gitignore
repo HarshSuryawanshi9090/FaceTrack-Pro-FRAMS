@@ -9,8 +9,7 @@ __pycache__/
 .env.*
 
 # Personal biometric images and attendance records
-Training images/*
-!Training images/.gitkeep
+Training images/
 *.db
 attendance.csv
 emp.csv

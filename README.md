@@ -1,5 +1,7 @@
 ## Face Recognition based Attendance Management System (FRAMS)
-Face Recognition based Attendance Management System with a Flask web application and Power BI attendance dashboard.
+Face Recognition based Attendance Management System with a Flask web application and live / Power BI attendance dashboard.
+
+**Made by Harsh Suryawanshi**
 
 ### Table of Contents
 - [Features](#features)
@@ -27,13 +29,14 @@ Here's the link of the [Youtube](https://youtu.be/JKSU7lbZ3ZE) video demonstrati
 ### Installation and Usage
 1. Clone the repository:
     ```
-    git clone https://github.com/amlanmohanty1/face-recognition-attendance-management-system-with-PowerBI-dashboard.git
+    git clone https://github.com/HarshSuryawanshi9090/FaceTrack-Pro-FRAMS.git
     ```
 2. Install the required dependencies:
     ```
     pip install -r requirements.txt
     ```
-3. Replace the training images with your own set of images in the folder `Training images`.
+    *(On Windows 11 with Python 3.14, install from `requirements-windows-py314.txt` and then `face-recognition==1.3.0 --no-deps`.)*
+3. Add your own face images in the folder `Training images` (created automatically when the app starts).
 4. Open the `app.py` file and change the file paths as per your system.
 5. Run the `app.py` file.
 
