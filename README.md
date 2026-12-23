@@ -5,7 +5,6 @@ Face Recognition based Attendance Management System with a Flask web application
 
 ### Table of Contents
 - [Features](#features)
-- [Youtube Demo](#youtube-demo)
 - [Installation and Usage](#installation-and-usage)
 - [Technologies Used](#technologies-used)
 - [Methodology](#methodology)
@@ -21,10 +20,6 @@ Face Recognition based Attendance Management System with a Flask web application
 - Can detect multiple faces and mark attendance at a time 
 - Works in bright and low light conditions
 - Attendance dashboards using Power BI
-
-### Youtube Demo
-Here's the link of the [Youtube](https://youtu.be/JKSU7lbZ3ZE) video demonstrating this project.
-
 
 ### Installation and Usage
 1. Clone the repository:
